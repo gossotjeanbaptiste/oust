@@ -1,3 +1,5 @@
+<img src="static/logo.svg" alt="" width="96">
+
 # Oust
 
 Outil local : génère des lettres d'effacement RGPD pour des data brokers, les envoie après relecture et suit les réponses.
