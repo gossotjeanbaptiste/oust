@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block main %}
+<h1 class="text-2xl font-semibold">{{ rows|length }} data brokers</h1>
+<p class="mt-2 text-slate-600">
+  {% for s in statuses %}{{ counts[s] }} {{ s }}{{ "" if loop.last else " · " }}{% endfor %}
+</p>
+{% if not profile %}
+<p class="mt-6"><a class="btn btn-main" href="{{ url_for('profile') }}">Remplir mon profil</a></p>
+{% endif %}
+<div class="mt-6 overflow-x-auto rounded-md border border-slate-200 bg-white">
+  <table class="w-full text-left text-sm">
+    <thead class="border-b border-slate-200 text-slate-600">
+      <tr><th class="px-4 py-3">Broker</th><th class="px-4 py-3">Dernier envoi</th><th class="px-4 py-3">Statut</th><th class="px-4 py-3">Lettre</th></tr>
+    </thead>
+    <tbody class="divide-y divide-slate-100">
+      {% for r in rows %}
+      <tr>
+        <td class="px-4 py-3">
+          <a class="font-medium hover:underline" href="{{ r.web }}" target="_blank" rel="noreferrer">{{ r.name }}</a>
+          <div class="text-slate-600">{{ "Annuaire ou fichier de contacts" if r.type == "contacts" else "Publicité ou mesure d'audience" }}</div>
+        </td>
+        <td class="px-4 py-3 whitespace-nowrap">
+          {{ r.last or "Jamais" }}
+          {% if r.overdue %}<div class="font-medium text-red-700">En retard</div>{% endif %}
+          {% if r.cnil %}<a class="link" href="https://www.cnil.fr/fr/plaintes" target="_blank" rel="noreferrer">Plainte CNIL</a>{% endif %}
+        </td>
+        <td class="px-4 py-3">
+          <form method="post" action="{{ url_for('update_status', slug=r.slug) }}" class="flex gap-2">
+            <select name="status" aria-label="Statut de {{ r.name }}" class="rounded-md border border-slate-400 bg-white px-2 py-2">
+              {% for s in statuses %}<option {{ "selected" if s == r.status }}>{{ s }}</option>{% endfor %}
+            </select>
+            <button class="btn">OK</button>
+          </form>
+        </td>
+        <td class="px-4 py-3">
+          <a class="btn {{ 'btn-main' if r.overdue or not r.last }}" href="{{ url_for('letter', slug=r.slug) }}" aria-label="{{ 'Relancer' if r.overdue else 'Voir les lettres à' if r.last else 'Préparer la lettre pour' }} {{ r.name }}">{{ "Relancer" if r.overdue else "Voir" if r.last else "Préparer" }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="mt-4 text-sm text-slate-600">Contacts : <a class="link" href="https://github.com/datenanfragen/data" target="_blank" rel="noreferrer">Datenanfragen.de</a> (CC0).</p>
+{% endblock %}

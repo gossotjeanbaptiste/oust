@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Lettre à {{ broker.name }}{% endblock %}
+{% block main %}
+<h1 class="text-2xl font-semibold">{{ "Relance" if history else "Demande" }} à {{ broker.name }}</h1>
+<p class="mt-2 text-slate-600">Destinataire : {{ broker.email }}{% if broker.webform %} · <a class="link" href="{{ broker.webform }}" target="_blank" rel="noreferrer">Formulaire en ligne</a>{% endif %}</p>
+<form method="post" class="mt-6 space-y-4" onsubmit="if (this.dataset.sent) return false; this.dataset.sent = 1">
+  <input type="hidden" name="count" value="{{ history|length }}">
+  <label class="block">Objet<input class="field" id="subject" name="subject" required value="{{ subject }}"></label>
+  <label class="block">Lettre<textarea class="field" id="body" name="body" rows="24" required>{{ body }}</textarea></label>
+  <div class="flex flex-wrap gap-2">
+    {% if smtp_ready %}<button class="btn btn-main" name="action" value="send">Envoyer par e-mail</button>{% endif %}
+    <button class="btn" type="button" onclick="navigator.clipboard.writeText(document.getElementById('body').value).then(() => this.textContent = 'Lettre copiée')">Copier la lettre</button>
+    <button class="btn" name="action" value="manual">Je l'ai envoyée moi-même</button>
+    <a class="btn" href="{{ url_for('letter', slug=broker.slug) }}">Générer une autre version</a>
+  </div>
+  {% if not smtp_ready %}<p class="text-sm text-slate-600">L'envoi direct n'est pas configuré (voir README.md). Tu peux copier la lettre dans ta boîte mail.</p>{% endif %}
+</form>
+{% if history %}
+<h2 class="mt-10 text-lg font-semibold">Lettres envoyées</h2>
+{% for l in history|reverse %}
+<details class="mt-3 rounded-md border border-slate-200 bg-white px-4 py-3">
+  <summary class="cursor-pointer">{{ l.sent_at }} : {{ l.subject }}</summary>
+  <p class="mt-3 whitespace-pre-wrap text-sm">{{ l.body }}</p>
+</details>
+{% endfor %}
+{% endif %}
+{% endblock %}
