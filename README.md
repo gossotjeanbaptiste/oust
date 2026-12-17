@@ -1,4 +1,4 @@
-# Mes demandes RGPD
+# Oust
 
 Outil local : génère des lettres d'effacement RGPD pour des data brokers, les envoie après relecture et suit les réponses.
 
